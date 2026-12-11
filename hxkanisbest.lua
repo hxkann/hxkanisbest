@@ -1,16 +1,17 @@
--- hxkanisbest | Envy Hub Loader + HX Özel Ayarlar + Kırmızı Tema
-loadstring(game:HttpGet("https://raw.githubusercontent.com/EnvyHubTop/EnvyHub/refs/heads/main/HubEnvy"))()
-
-task.wait(4) -- Envy Hub'ın tam yüklenmesini bekle
-
+-- hxkanisbest | Envy Hub Loader + Agresif Temizleyici (Perdesiz)
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local LP = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
 
--- 1. ADIM: Envy Hub yazılarını temizle
+-- 1. ADIM: ENVY HUB'I YÜKLE (Perde yok, direkt yükle)
+loadstring(game:HttpGet("https://raw.githubusercontent.com/EnvyHubTop/EnvyHub/refs/heads/main/HubEnvy"))()
+
+-- 2. ADIM: ARKA PLANDA AGRESİF TEMİZLEYİCİ ÇALIŞSIN
 task.spawn(function()
-    while task.wait(1) do
+    while task.wait(0.2) do
         pcall(function()
+            -- A) Menülerdeki yazıları değiştir (Envy Hub -> hxkanisbest)
             local guisToScan = {CoreGui, LP:FindFirstChild("PlayerGui")}
             for _, gui in pairs(guisToScan) do
                 if gui then
@@ -20,8 +21,41 @@ task.spawn(function()
                             if string.find(txt, "envy") or string.find(txt, "discord.gg") then
                                 obj.Text = "hxkanisbest"
                             end
-                        elseif obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then
-                            if string.find(string.lower(obj.Name), "envy") then obj:Destroy() end
+                        end
+                    end
+                end
+            end
+
+            -- B) Karakterin üstündeki panoları (BillboardGui) yok et
+            if LP.Character then
+                for _, child in pairs(LP.Character:GetDescendants()) do
+                    if child:IsA("BillboardGui") or child:IsA("SurfaceGui") then
+                        if string.find(string.lower(child.Name), "envy") or string.find(string.lower(child.Name), "discord") then
+                            child:Destroy()
+                        else
+                            -- İsmi farklı olsa bile içindeki yazıya bak
+                            for _, txt in pairs(child:GetDescendants()) do
+                                if txt:IsA("TextLabel") and (string.find(string.lower(txt.Text), "envy") or string.find(string.lower(txt.Text), "discord")) then
+                                    child:Destroy()
+                                    break
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+
+            -- C) Oyun dünyasındaki (Workspace) diğer panoları yok et
+            for _, obj in pairs(workspace:GetDescendants()) do
+                if obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then
+                    if string.find(string.lower(obj.Name), "envy") or string.find(string.lower(obj.Name), "discord") then
+                        obj:Destroy()
+                    else
+                        for _, txt in pairs(obj:GetDescendants()) do
+                            if txt:IsA("TextLabel") and (string.find(string.lower(txt.Text), "envy") or string.find(string.lower(txt.Text), "discord")) then
+                                obj:Destroy()
+                                break
+                            end
                         end
                     end
                 end
@@ -30,189 +64,71 @@ task.spawn(function()
     end
 end)
 
--- 2. ADIM: Butonları Bul ve Arka Planı Kırmızı Yap
-local targetButtons = {}
-local isLocked = false
-local buttonSize = 80
+-- 3. ADIM: HX LOGOSUNU EKLE (Envy Hub açıldıktan hemen sonra)
+task.wait(3) -- Envy Hub'ın yüklenmesi için 3 saniye bekle
 
-local function findElements()
-    local guis = {CoreGui, LP:FindFirstChild("PlayerGui")}
-    for _, container in pairs(guis) do
-        if container then
-            for _, obj in pairs(container:GetDescendants()) do
-                -- Butonları bul
-                if (obj:IsA("TextButton") or obj:IsA("TextLabel")) and obj.Text ~= "" then
-                    local txt = obj.Text
-                    if txt == "TP DOWN" or txt == "BAT AIMBOT" or txt == "AUTO LEFT" or txt == "AUTO RIGHT" or txt == "DROP BR" or txt == "CARRY SPD" or txt == "LAGGER CARRY" or txt == "LAGGER MODE" then
-                        if not table.find(targetButtons, obj) then
-                            table.insert(targetButtons, obj)
-                        end
-                    end
-                end
-                
-                -- Ana menüyü bul ve arka planı kırmızı yap
-                if obj:IsA("Frame") and obj.Size.X.Offset > 600 and obj.Size.Y.Offset > 400 then
-                    local isEnvy = false
-                    for _, child in pairs(obj:GetDescendants()) do
-                        if child:IsA("TextLabel") and (child.Text == "hxkanisbest" or child.Text == "ENVY HUB") then
-                            isEnvy = true
-                            break
-                        end
-                    end
-                    if isEnvy then
-                        obj.BackgroundColor3 = Color3.fromRGB(150, 0, 0) -- Koyu Kırmızı Arka Plan
-                    end
-                end
-            end
-        end
-    end
+if CoreGui:FindFirstChild("hxkanisbest_Logo") then
+    CoreGui.hxkanisbest_Logo:Destroy()
 end
 
-findElements()
-task.wait(2)
-findElements() -- Kaçırılanları yakalamak için tekrar çalıştır
-
--- 3. ADIM: HX Özel Ayar Menüsünü Oluştur
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "hxkanisbest_Settings"
+ScreenGui.Name = "hxkanisbest_Logo"
 ScreenGui.ResetOnSpawn = false
-ScreenGui.DisplayOrder = 10000
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 9999
 ScreenGui.Parent = CoreGui
 
-local MenuFrame = Instance.new("Frame")
-MenuFrame.Size = UDim2.new(0, 220, 0, 250)
-MenuFrame.Position = UDim2.new(0.5, -110, 0.5, -125)
-MenuFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-MenuFrame.BorderSizePixel = 0
-MenuFrame.Visible = false
-MenuFrame.Parent = ScreenGui
-Instance.new("UICorner", MenuFrame).CornerRadius = UDim.new(0, 10)
-local stroke = Instance.new("UIStroke", MenuFrame)
+local HX = Instance.new("TextButton")
+HX.Size = UDim2.new(0, 55, 0, 55)
+HX.Position = UDim2.new(0, 20, 1, -75)
+HX.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+HX.Text = "HX"
+HX.TextColor3 = Color3.fromRGB(255, 30, 30)
+HX.TextSize = 22
+HX.Font = Enum.Font.GothamBold
+HX.AutoButtonColor = false
+HX.Parent = ScreenGui
+Instance.new("UICorner", HX).CornerRadius = UDim.new(1, 0)
+
+local stroke = Instance.new("UIStroke", HX)
 stroke.Color = Color3.fromRGB(200, 20, 20)
-stroke.Thickness = 2
+stroke.Thickness = 2.5
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 30)
-title.BackgroundTransparency = 1
-title.Text = "✦ hxkanisbest Ayarlar ✦"
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 14
-title.Parent = MenuFrame
+local Notif = Instance.new("TextLabel")
+Notif.Size = UDim2.new(0, 220, 0, 35)
+Notif.Position = UDim2.new(0.5, -110, 0, 20)
+Notif.BackgroundColor3 = Color3.fromRGB(180, 15, 15)
+Notif.Text = "✦ hxkanisbest yüklendi ✦"
+Notif.TextColor3 = Color3.fromRGB(255, 255, 255)
+Notif.TextSize = 14
+Notif.Font = Enum.Font.GothamBold
+Notif.Parent = ScreenGui
+Instance.new("UICorner", Notif).CornerRadius = UDim.new(0, 8)
+Instance.new("UIStroke", Notif).Color = Color3.fromRGB(255, 100, 100)
 
-local closeBtn = Instance.new("TextButton")
-closeBtn.Size = UDim2.new(0, 25, 0, 25)
-closeBtn.Position = UDim2.new(1, -30, 0, 5)
-closeBtn.BackgroundColor3 = Color3.fromRGB(100, 0, 0)
-closeBtn.Text = "X"
-closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.Parent = MenuFrame
-Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+task.delay(3, function()
+    TweenService:Create(Notif, TweenInfo.new(0.5), {BackgroundTransparency = 1, TextTransparency = 1}):Play()
+    task.wait(0.6)
+    Notif:Destroy()
+end)
 
-local lockBtn = Instance.new("TextButton")
-lockBtn.Size = UDim2.new(1, -20, 0, 40)
-lockBtn.Position = UDim2.new(0, 10, 0, 45)
-lockBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-lockBtn.Text = "Butonları Kilitle: KAPALI"
-lockBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-lockBtn.Font = Enum.Font.GothamBold
-lockBtn.TextSize = 13
-lockBtn.Parent = MenuFrame
-Instance.new("UICorner", lockBtn).CornerRadius = UDim.new(0, 6)
-local ls = Instance.new("UIStroke", lockBtn)
-ls.Color = Color3.fromRGB(200, 20, 20)
+-- HX Logosu Animasyonu (Nabız)
+task.spawn(function()
+    while ScreenGui.Parent do
+        TweenService:Create(stroke, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {Thickness = 5}):Play()
+        task.wait(0.8)
+        TweenService:Create(stroke, TweenInfo.new(0.8, Enum.EasingStyle.Sine), {Thickness = 2.5}):Play()
+        task.wait(0.8)
+    end
+end)
 
-local sizeLabel = Instance.new("TextLabel")
-sizeLabel.Size = UDim2.new(1, -20, 0, 20)
-sizeLabel.Position = UDim2.new(0, 10, 0, 100)
-sizeLabel.BackgroundTransparency = 1
-sizeLabel.Text = "Buton Boyutu: 80"
-sizeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-sizeLabel.Font = Enum.Font.GothamBold
-sizeLabel.TextSize = 13
-sizeLabel.Parent = MenuFrame
-
-local plusBtn = Instance.new("TextButton")
-plusBtn.Size = UDim2.new(0, 45, 0, 35)
-plusBtn.Position = UDim2.new(1, -110, 0, 130)
-plusBtn.BackgroundColor3 = Color3.fromRGB(200, 20, 20)
-plusBtn.Text = "+"
-plusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-plusBtn.Font = Enum.Font.GothamBold
-plusBtn.TextSize = 20
-plusBtn.Parent = MenuFrame
-Instance.new("UICorner", plusBtn).CornerRadius = UDim.new(0, 5)
-
-local minusBtn = Instance.new("TextButton")
-minusBtn.Size = UDim2.new(0, 45, 0, 35)
-minusBtn.Position = UDim2.new(1, -55, 0, 130)
-minusBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-minusBtn.Text = "-"
-minusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-minusBtn.Font = Enum.Font.GothamBold
-minusBtn.TextSize = 20
-minusBtn.Parent = MenuFrame
-Instance.new("UICorner", minusBtn).CornerRadius = UDim.new(0, 5)
-
--- Mantık (Logic)
-local function updateButtons()
-    for _, btn in pairs(targetButtons) do
-        if btn and btn.Parent then
-            btn.Active = not isLocked
-            btn.Draggable = not isLocked
-            for _, child in pairs(btn:GetDescendants()) do
-                if child:IsA("Draggable") then
-                    child.Enabled = not isLocked
-                end
-            end
-            btn.Size = UDim2.new(0, buttonSize, 0, buttonSize)
+-- HX Logosuna tıklayınca menüyü aç/kapat
+HX.MouseButton1Click:Connect(function()
+    for _, gui in pairs(CoreGui:GetChildren()) do
+        if gui:IsA("ScreenGui") and gui.Name ~= "hxkanisbest_Logo" then
+            pcall(function()
+                gui.Enabled = not gui.Enabled
+            end)
         end
     end
-end
-
-lockBtn.MouseButton1Click:Connect(function()
-    isLocked = not isLocked
-    lockBtn.Text = "Butonları Kilitle: " .. (isLocked and "AÇIK" or "KAPALI")
-    lockBtn.BackgroundColor3 = isLocked and Color3.fromRGB(150, 0, 0) or Color3.fromRGB(30, 30, 30)
-    updateButtons()
 end)
-
-plusBtn.MouseButton1Click:Connect(function()
-    if buttonSize < 150 then
-        buttonSize += 5
-        sizeLabel.Text = "Buton Boyutu: " .. buttonSize
-        updateButtons()
-    end
-end)
-
-minusBtn.MouseButton1Click:Connect(function()
-    if buttonSize > 40 then
-        buttonSize -= 5
-        sizeLabel.Text = "Buton Boyutu: " .. buttonSize
-        updateButtons()
-    end
-end)
-
-closeBtn.MouseButton1Click:Connect(function()
-    MenuFrame.Visible = false
-end)
-
--- 4. ADIM: HX Logosuna tıklayınca bu menüyü aç
-local hxLogoGui = CoreGui:FindFirstChild("hxkanisbest_Logo")
-if hxLogoGui then
-    local hxBtn = hxLogoGui:FindFirstChild("TextButton")
-    if not hxBtn then
-        for _, child in pairs(hxLogoGui:GetDescendants()) do
-            if child:IsA("TextButton") then
-                hxBtn = child
-                break
-            end
-        end
-    end
-    if hxBtn then
-        hxBtn.MouseButton1Click:Connect(function()
-            MenuFrame.Visible = not MenuFrame.Visible
-        end)
-    end
-end
