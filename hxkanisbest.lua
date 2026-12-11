@@ -1,11 +1,59 @@
--- hxkanisbest | Envy Hub Loader + HX Logo
+-- hxkanisbest | Envy Hub Loader + Tam Temizleyici
 loadstring(game:HttpGet("https://raw.githubusercontent.com/EnvyHubTop/EnvyHub/refs/heads/main/HubEnvy"))()
 
 task.wait(3)
 
 local CoreGui = game:GetService("CoreGui")
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
 
+-- 1. ADIM: Ekrandaki ve Karakter Üstündeki Tüm "Envy" ve "Discord" Yazılarını Yok Et
+task.spawn(function()
+    while task.wait(0.5) do
+        pcall(function()
+            -- GUI'lerdeki yazıları temizle (Menü vs.)
+            local guisToScan = {CoreGui, LP:FindFirstChild("PlayerGui")}
+            for _, gui in pairs(guisToScan) do
+                if gui then
+                    for _, obj in pairs(gui:GetDescendants()) do
+                        if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+                            local txt = string.lower(obj.Text)
+                            if string.find(txt, "envy") or string.find(txt, "discord.gg/envyhub") then
+                                obj.Text = string.gsub(obj.Text, "[Ee][Nn][Vv][Yy] [Hh][Uu][Bb]", "hxkanisbest")
+                                if string.find(string.lower(obj.Text), "discord") or string.find(string.lower(obj.Text), "envy") then
+                                    obj.Text = "hxkanisbest"
+                                end
+                            end
+                        elseif obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then
+                            if string.find(string.lower(obj.Name), "envy") then obj:Destroy() end
+                        end
+                    end
+                end
+            end
+
+            -- Karakterin üstündeki reklamları (Workspace) temizle
+            for _, obj in pairs(workspace:GetDescendants()) do
+                if obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then
+                    if string.find(string.lower(obj.Name), "envy") then
+                        obj:Destroy()
+                    else
+                        for _, txt in pairs(obj:GetDescendants()) do
+                            if txt:IsA("TextLabel") or txt:IsA("TextButton") then
+                                local t = string.lower(txt.Text)
+                                if string.find(t, "envy") or string.find(t, "discord.gg/envyhub") then
+                                    txt.Text = "hxkanisbest"
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end)
+
+-- 2. ADIM: HX Logomuzu Ekle
 if CoreGui:FindFirstChild("hxkanisbest_Logo") then
     CoreGui.hxkanisbest_Logo:Destroy()
 end
